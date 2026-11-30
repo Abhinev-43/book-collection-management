@@ -84,16 +84,28 @@ cd server
 npm install
 ```
 
-Copy `.env.example` to `.env` and set real values:
+Configure your backend environment variables in `server/.env`:
 
 ```env
+# Local Env
 PORT=5000
 MONGO_URI=mongodb+srv://YOUR_USER:YOUR_PASSWORD@YOUR_CLUSTER.mongodb.net/book_collection?retryWrites=true&w=majority
 CLIENT_URL=http://localhost:5173
+NODE_ENV=development
 CLOUDINARY_URL=cloudinary://YOUR_API_KEY:YOUR_API_SECRET@YOUR_CLOUD_NAME
+
+# Prod Env
+# MONGO_URI=mongodb+srv://YOUR_USER:YOUR_PASSWORD@YOUR_CLUSTER.mongodb.net/book_collection?retryWrites=true&w=majority
+# CLIENT_URL=https://book-collection-management-frontend.onrender.com
+# NODE_ENV=production
+# CLOUDINARY_URL=cloudinary://YOUR_API_KEY:YOUR_API_SECRET@YOUR_CLOUD_NAME
 ```
 
-Do not commit `.env`. Start the API:
+Keep production variables commented out in your local `.env` file. For deployment, add the production values separately in your hosting provider's environment settings.
+
+Do not commit `.env` or expose MongoDB and Cloudinary credentials in your repository. URL-encode special characters in credentials when required.
+
+Start the API:
 
 ```bash
 npm run dev
@@ -101,15 +113,15 @@ npm run dev
 
 The server connects to MongoDB before it starts listening. Check `http://localhost:5000/api/health`.
 
-### Configure Cloudinary book-cover uploads
+### Cloudinary book-cover uploads
 
 1. Create a free account at [Cloudinary](https://cloudinary.com/).
-2. Open the Cloudinary Dashboard and copy the Cloud Name, API Key and API Secret.
-3. Add them to `server/.env` as `CLOUDINARY_URL=cloudinary://API_KEY:API_SECRET@CLOUD_NAME`.
-4. Install the updated backend dependencies with `npm install`.
+2. Open the Cloudinary Dashboard and copy your Cloud Name, API Key and API Secret.
+3. Add the credentials to `server/.env` using the `CLOUDINARY_URL` format shown above.
+4. Install the backend dependencies with `npm install`.
 5. The app accepts JPG, PNG and WEBP images up to 5 MB. The API uploads the selected image to Cloudinary and saves the returned secure URL in the book document.
 
-Never expose the Cloudinary API Secret in frontend environment variables or commit it to Git.
+Keep all Cloudinary credentials on the backend. Never use a `VITE_` prefix for secret values.
 
 ## 3. Configure the frontend
 
@@ -183,13 +195,28 @@ The dashboard requests the full collection separately for accurate statistics wh
 
 ## Production notes
 
-- Set `MONGO_URI`, `CLIENT_URL` and `PORT` in the hosting provider's environment configuration.
+- Set `MONGO_URI`, `CLIENT_URL`, `NODE_ENV` and `CLOUDINARY_URL` in the hosting provider's environment configuration.
+- Render provides the `PORT` environment variable automatically.
 - Deploy the Express server to a Node.js host and configure Atlas Network Access for that host.
 - Build the client with `npm run build` from `client`; deploy the generated `client/dist` directory to a static hosting provider.
 - Set `VITE_API_URL` to the deployed API base URL before building the client.
 - Update the server's `CLIENT_URL` to the deployed frontend origin.
 - Use HTTPS, a restricted database user, secure secrets and an appropriate Atlas network policy.
-- For a larger production deployment, add authentication/authorization, pagination, rate limiting, request logging, automated tests and image upload/storage.
+
+## Future Improvements
+
+There are a few things I'd like to add to the application in the future:
+
+- **User Accounts:** Let users create accounts and maintain their own book collections.
+- **Pagination and Sorting:** Make it easier to manage and browse larger collections.
+- **Advanced Filters:** Add more filtering options, such as publication year and author.
+- **Reading Goals:** Allow users to set reading goals and track their progress.
+- **Import and Export:** Give users the option to import or export their book collections.
+- **Automated Testing:** Add tests for important components and API endpoints.
+- **Security and Performance:** Improve API performance, validation and rate limiting.
+- **Image Optimization:** Make book cover images load faster.
+
+These improvements would make Bookstack more useful and easier to maintain as it grows.
 
 ## Git
 
@@ -210,7 +237,3 @@ git push -u origin main
 ```
 
 The root `.gitignore` excludes environment files, dependencies and build output.
-
-### Cloudinary image upload configuration
-
-The backend accepts either a single `CLOUDINARY_URL` variable or the three separate variables `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, and `CLOUDINARY_API_SECRET`. Use only one configuration method. The URL format is `cloudinary://API_KEY:API_SECRET@CLOUD_NAME` (do not include angle brackets). Keep these credentials in `server/.env`; never expose them in frontend code or commit `.env` to Git. If a credential has special URL characters, URL-encode the API key or secret before placing it in `CLOUDINARY_URL`.
