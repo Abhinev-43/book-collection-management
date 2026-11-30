@@ -90,9 +90,7 @@ Copy `.env.example` to `.env` and set real values:
 PORT=5000
 MONGO_URI=mongodb+srv://YOUR_USER:YOUR_PASSWORD@YOUR_CLUSTER.mongodb.net/book_collection?retryWrites=true&w=majority
 CLIENT_URL=http://localhost:5173
-CLOUDINARY_CLOUD_NAME=your_cloud_name
-CLOUDINARY_API_KEY=your_api_key
-CLOUDINARY_API_SECRET=your_api_secret
+CLOUDINARY_URL=cloudinary://YOUR_API_KEY:YOUR_API_SECRET@YOUR_CLOUD_NAME
 ```
 
 Do not commit `.env`. Start the API:
@@ -107,7 +105,7 @@ The server connects to MongoDB before it starts listening. Check `http://localho
 
 1. Create a free account at [Cloudinary](https://cloudinary.com/).
 2. Open the Cloudinary Dashboard and copy the Cloud Name, API Key and API Secret.
-3. Add these values to `server/.env` as `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY` and `CLOUDINARY_API_SECRET`.
+3. Add them to `server/.env` as `CLOUDINARY_URL=cloudinary://API_KEY:API_SECRET@CLOUD_NAME`.
 4. Install the updated backend dependencies with `npm install`.
 5. The app accepts JPG, PNG and WEBP images up to 5 MB. The API uploads the selected image to Cloudinary and saves the returned secure URL in the book document.
 
@@ -140,15 +138,15 @@ Open `http://localhost:5173`.
 
 Base URL: `http://localhost:5000/api`
 
-| Method | Endpoint | Description |
-| --- | --- | --- |
-| GET | `/books` | List books |
-| GET | `/books/:id` | Get one book |
-| POST | `/books` | Create a book |
-| PUT | `/books/:id` | Update a book |
-| DELETE | `/books/:id` | Delete a book |
-| POST | `/uploads/book-cover` | Upload a cover image (multipart field: `image`) |
-| GET | `/health` | API health check |
+| Method | Endpoint              | Description                                     |
+| ------ | --------------------- | ----------------------------------------------- |
+| GET    | `/books`              | List books                                      |
+| GET    | `/books/:id`          | Get one book                                    |
+| POST   | `/books`              | Create a book                                   |
+| PUT    | `/books/:id`          | Update a book                                   |
+| DELETE | `/books/:id`          | Delete a book                                   |
+| POST   | `/uploads/book-cover` | Upload a cover image (multipart field: `image`) |
+| GET    | `/health`             | API health check                                |
 
 ### List query parameters
 
@@ -212,7 +210,6 @@ git push -u origin main
 ```
 
 The root `.gitignore` excludes environment files, dependencies and build output.
-
 
 ### Cloudinary image upload configuration
 
